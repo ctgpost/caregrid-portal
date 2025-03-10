@@ -1,8 +1,20 @@
 
 import { motion } from "framer-motion";
-import { Phone, Mail, Calendar } from "lucide-react";
+import { Phone, Mail, Calendar, Trash2 } from "lucide-react";
+import { useNavigate } from "react-router-dom";
 import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+  AlertDialogTrigger,
+} from "@/components/ui/alert-dialog";
 
 export type Patient = {
   id: string;
@@ -19,15 +31,28 @@ export type Patient = {
 
 interface PatientCardProps {
   patient: Patient;
-  onClick?: () => void;
+  onSchedule?: (patient: Patient) => void;
+  onDelete?: (patientId: string) => void;
   className?: string;
 }
 
-export function PatientCard({ patient, onClick, className }: PatientCardProps) {
+export function PatientCard({ patient, onSchedule, onDelete, className }: PatientCardProps) {
+  const navigate = useNavigate();
+  
   const statusStyles = {
     active: "bg-hospital-green/10 text-hospital-green",
     discharged: "bg-hospital-gray/10 text-hospital-gray",
     scheduled: "bg-hospital-blue/10 text-hospital-blue",
+  };
+
+  const handleViewDetails = () => {
+    navigate(`/patients/${patient.id}`);
+  };
+  
+  const handleSchedule = () => {
+    if (onSchedule) {
+      onSchedule(patient);
+    }
   };
 
   return (
@@ -36,8 +61,7 @@ export function PatientCard({ patient, onClick, className }: PatientCardProps) {
       animate={{ opacity: 1, y: 0 }}
       whileHover={{ y: -5 }}
       transition={{ duration: 0.3 }}
-      className={cn("glass-card p-5 cursor-pointer", className)}
-      onClick={onClick}
+      className={cn("glass-card p-5", className)}
     >
       <div className="flex items-center gap-4">
         <div className="h-14 w-14 rounded-full bg-gray-100 overflow-hidden flex items-center justify-center border">
@@ -86,9 +110,34 @@ export function PatientCard({ patient, onClick, className }: PatientCardProps) {
         </div>
       </div>
       
-      <div className="grid grid-cols-2 gap-3 mt-4">
-        <Button size="sm" variant="outline">View Details</Button>
-        <Button size="sm" variant="default">Schedule</Button>
+      <div className="grid grid-cols-3 gap-3 mt-4">
+        <Button size="sm" variant="outline" onClick={handleViewDetails}>View Details</Button>
+        <Button size="sm" variant="default" onClick={handleSchedule}>Schedule</Button>
+        
+        <AlertDialog>
+          <AlertDialogTrigger asChild>
+            <Button size="sm" variant="destructive">
+              <Trash2 className="h-4 w-4" />
+            </Button>
+          </AlertDialogTrigger>
+          <AlertDialogContent>
+            <AlertDialogHeader>
+              <AlertDialogTitle>Delete Patient</AlertDialogTitle>
+              <AlertDialogDescription>
+                Are you sure you want to delete {patient.name}? This action cannot be undone.
+              </AlertDialogDescription>
+            </AlertDialogHeader>
+            <AlertDialogFooter>
+              <AlertDialogCancel>Cancel</AlertDialogCancel>
+              <AlertDialogAction 
+                onClick={() => onDelete && onDelete(patient.id)}
+                className="bg-hospital-red hover:bg-hospital-red/90"
+              >
+                Delete
+              </AlertDialogAction>
+            </AlertDialogFooter>
+          </AlertDialogContent>
+        </AlertDialog>
       </div>
     </motion.div>
   );

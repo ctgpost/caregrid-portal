@@ -1,3 +1,4 @@
+
 import { useEffect, useState } from "react";
 import { motion } from "framer-motion";
 import { Patient } from "@/components/UI/PatientCard";
@@ -19,10 +20,24 @@ const Patients = () => {
   }, []);
 
   const handleAddPatient = (newPatient: Patient) => {
-    setPatients(prev => [newPatient, ...prev]);
+    // Add ID to the patient (in a real app, this would be done by the server)
+    const patientWithId = {
+      ...newPatient,
+      id: `P${Math.floor(1000 + Math.random() * 9000)}`, // Generate random 4-digit ID
+    };
+    
+    setPatients(prev => [patientWithId, ...prev]);
     toast({
       title: "Success",
       description: "New patient has been added successfully",
+    });
+  };
+  
+  const handleDeletePatient = (patientId: string) => {
+    setPatients(prev => prev.filter(patient => patient.id !== patientId));
+    toast({
+      title: "Success",
+      description: "Patient has been deleted successfully",
     });
   };
 
@@ -38,6 +53,7 @@ const Patients = () => {
         patients={patients}
         loading={loading}
         onAddPatient={handleAddPatient}
+        onDeletePatient={handleDeletePatient}
       />
     </motion.div>
   );
@@ -46,7 +62,7 @@ const Patients = () => {
 // Mock data
 const mockPatients: Patient[] = [
   {
-    id: "1",
+    id: "P1001",
     name: "John Smith",
     age: 45,
     gender: "male",
@@ -57,7 +73,7 @@ const mockPatients: Patient[] = [
     condition: "Diabetes Type 2"
   },
   {
-    id: "2",
+    id: "P1002",
     name: "Sarah Johnson",
     age: 32,
     gender: "female",
@@ -67,7 +83,7 @@ const mockPatients: Patient[] = [
     lastVisit: "June 3, 2023"
   },
   {
-    id: "3",
+    id: "P1003",
     name: "Michael Brown",
     age: 56,
     gender: "male",
@@ -78,7 +94,7 @@ const mockPatients: Patient[] = [
     condition: "Hypertension"
   },
   {
-    id: "4",
+    id: "P1004",
     name: "Emily Wilson",
     age: 28,
     gender: "female",
@@ -88,7 +104,7 @@ const mockPatients: Patient[] = [
     lastVisit: "April 22, 2023"
   },
   {
-    id: "5",
+    id: "P1005",
     name: "David Lee",
     age: 67,
     gender: "male",
@@ -99,7 +115,7 @@ const mockPatients: Patient[] = [
     condition: "Post-surgery recovery"
   },
   {
-    id: "6",
+    id: "P1006",
     name: "Jessica Martinez",
     age: 39,
     gender: "female",

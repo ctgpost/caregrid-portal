@@ -1,27 +1,66 @@
 
 import { useState } from "react";
 import { motion } from "framer-motion";
-import { Search, Filter, Plus } from "lucide-react";
+import { Search, Filter, Plus, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { PatientCard, Patient } from "@/components/UI/PatientCard";
 import { AddPatientDialog } from "./AddPatientDialog";
+import { PatientScheduleDialog } from "./PatientScheduleDialog";
+import {
+  DropdownMenu,
+  DropdownMenuCheckboxItem,
+  DropdownMenuContent,
+  DropdownMenuLabel,
+  DropdownMenuSeparator,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
+import { Badge } from "@/components/ui/badge";
 
 interface PatientListProps {
   patients: Patient[];
   loading: boolean;
   onAddPatient: (patient: Patient) => void;
+  onDeletePatient: (patientId: string) => void;
 }
 
-export const PatientList = ({ patients, loading, onAddPatient }: PatientListProps) => {
+export const PatientList = ({ 
+  patients, 
+  loading, 
+  onAddPatient,
+  onDeletePatient
+}: PatientListProps) => {
   const [searchTerm, setSearchTerm] = useState("");
   const [showAddDialog, setShowAddDialog] = useState(false);
+  const [showScheduleDialog, setShowScheduleDialog] = useState(false);
+  const [selectedPatient, setSelectedPatient] = useState<Patient | null>(null);
+  const [statusFilter, setStatusFilter] = useState<string[]>([]);
 
-  const filteredPatients = patients.filter(patient => 
-    patient.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
-    patient.condition?.toLowerCase().includes(searchTerm.toLowerCase()) ||
-    patient.status.toLowerCase().includes(searchTerm.toLowerCase())
-  );
+  const handleStatusFilterChange = (status: string) => {
+    setStatusFilter(prev => {
+      if (prev.includes(status)) {
+        return prev.filter(s => s !== status);
+      } else {
+        return [...prev, status];
+      }
+    });
+  };
+
+  const filteredPatients = patients.filter(patient => {
+    const matchesSearch = 
+      patient.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
+      patient.condition?.toLowerCase().includes(searchTerm.toLowerCase()) ||
+      patient.status.toLowerCase().includes(searchTerm.toLowerCase());
+    
+    const matchesStatus = statusFilter.length === 0 || statusFilter.includes(patient.status);
+    
+    return matchesSearch && matchesStatus;
+  });
+
+  const handleSchedule = (patient: Patient) => {
+    setSelectedPatient(patient);
+    setShowScheduleDialog(true);
+  };
 
   return (
     <div className="space-y-6">
@@ -34,17 +73,80 @@ export const PatientList = ({ patients, loading, onAddPatient }: PatientListProp
             value={searchTerm}
             onChange={(e) => setSearchTerm(e.target.value)}
           />
+          {searchTerm && (
+            <button 
+              className="absolute right-3 top-1/2 -translate-y-1/2 h-4 w-4 text-gray-400 hover:text-gray-600"
+              onClick={() => setSearchTerm("")}
+            >
+              <X className="h-4 w-4" />
+            </button>
+          )}
         </div>
         <div className="flex gap-2">
           <Button onClick={() => setShowAddDialog(true)} className="bg-hospital-blue hover:bg-hospital-blue/90">
             <Plus className="mr-2 h-4 w-4" />
             Add New Patient
           </Button>
-          <Button variant="outline" size="icon">
-            <Filter className="h-4 w-4" />
-          </Button>
+          
+          <DropdownMenu>
+            <DropdownMenuTrigger asChild>
+              <Button variant="outline" size="icon">
+                <Filter className="h-4 w-4" />
+              </Button>
+            </DropdownMenuTrigger>
+            <DropdownMenuContent>
+              <DropdownMenuLabel>Filter by Status</DropdownMenuLabel>
+              <DropdownMenuSeparator />
+              <DropdownMenuCheckboxItem
+                checked={statusFilter.includes("active")}
+                onCheckedChange={() => handleStatusFilterChange("active")}
+              >
+                Active
+              </DropdownMenuCheckboxItem>
+              <DropdownMenuCheckboxItem
+                checked={statusFilter.includes("discharged")}
+                onCheckedChange={() => handleStatusFilterChange("discharged")}
+              >
+                Discharged
+              </DropdownMenuCheckboxItem>
+              <DropdownMenuCheckboxItem
+                checked={statusFilter.includes("scheduled")}
+                onCheckedChange={() => handleStatusFilterChange("scheduled")}
+              >
+                Scheduled
+              </DropdownMenuCheckboxItem>
+            </DropdownMenuContent>
+          </DropdownMenu>
         </div>
       </div>
+
+      {statusFilter.length > 0 && (
+        <div className="flex flex-wrap gap-2">
+          {statusFilter.map(status => (
+            <Badge 
+              key={status} 
+              variant="outline"
+              className="flex items-center gap-1"
+            >
+              {status.charAt(0).toUpperCase() + status.slice(1)}
+              <X 
+                className="h-3 w-3 cursor-pointer" 
+                onClick={() => handleStatusFilterChange(status)}
+              />
+            </Badge>
+          ))}
+          {statusFilter.length > 0 && (
+            <Button 
+              variant="link" 
+              size="sm" 
+              className="h-6 px-2 text-xs"
+              onClick={() => setStatusFilter([])}
+            >
+              Clear all
+            </Button>
+          )}
+        </div>
+      )}
 
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
         {loading ? (
@@ -70,7 +172,12 @@ export const PatientList = ({ patients, loading, onAddPatient }: PatientListProp
           ))
         ) : filteredPatients.length > 0 ? (
           filteredPatients.map((patient) => (
-            <PatientCard key={patient.id} patient={patient} />
+            <PatientCard 
+              key={patient.id} 
+              patient={patient} 
+              onSchedule={handleSchedule}
+              onDelete={onDeletePatient}
+            />
           ))
         ) : (
           <div className="col-span-full flex items-center justify-center py-10">
@@ -78,10 +185,13 @@ export const PatientList = ({ patients, loading, onAddPatient }: PatientListProp
               <p className="text-gray-500 mb-2">No patients found matching your search.</p>
               <Button 
                 variant="link" 
-                onClick={() => setSearchTerm("")}
+                onClick={() => {
+                  setSearchTerm("");
+                  setStatusFilter([]);
+                }}
                 className="text-hospital-blue"
               >
-                Clear search
+                Clear all filters
               </Button>
             </div>
           </div>
@@ -92,6 +202,12 @@ export const PatientList = ({ patients, loading, onAddPatient }: PatientListProp
         open={showAddDialog}
         onOpenChange={setShowAddDialog}
         onSubmit={onAddPatient}
+      />
+
+      <PatientScheduleDialog
+        open={showScheduleDialog}
+        onOpenChange={setShowScheduleDialog}
+        patient={selectedPatient}
       />
     </div>
   );
