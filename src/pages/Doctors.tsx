@@ -1,9 +1,10 @@
-
 import { useEffect, useState } from "react";
 import { motion } from "framer-motion";
 import { Search, Plus, Filter, BriefcaseMedical } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { DoctorCard, Doctor } from "@/components/UI/DoctorCard";
+import { BookAppointmentDialog, AppointmentData } from "@/components/Doctors/BookAppointmentDialog";
+import { useToast } from "@/hooks/use-toast";
 import {
   Tabs,
   TabsContent,
@@ -16,6 +17,9 @@ const Doctors = () => {
   const [doctors, setDoctors] = useState<Doctor[]>([]);
   const [searchTerm, setSearchTerm] = useState("");
   const [activeTab, setActiveTab] = useState("all");
+  const [selectedDoctor, setSelectedDoctor] = useState<Doctor | null>(null);
+  const [isBookingOpen, setIsBookingOpen] = useState(false);
+  const { toast } = useToast();
 
   useEffect(() => {
     // Simulate data loading
@@ -32,6 +36,22 @@ const Doctors = () => {
     doctor.specialty.toLowerCase().includes(searchTerm.toLowerCase()) ||
     doctor.department.toLowerCase().includes(searchTerm.toLowerCase()))
   );
+
+  const handleBookAppointment = (doctor: Doctor) => {
+    setSelectedDoctor(doctor);
+    setIsBookingOpen(true);
+  };
+
+  const handleBookingSubmit = (appointmentData: AppointmentData) => {
+    console.log("Appointment booked:", appointmentData);
+    
+    // In a real app, you would send this data to your backend
+    // For now, we'll just show a success toast
+    toast({
+      title: "Appointment Booked",
+      description: `Your appointment with ${selectedDoctor?.name} on ${appointmentData.date.toLocaleDateString()} at ${appointmentData.time} has been scheduled.`,
+    });
+  };
 
   const container = {
     hidden: { opacity: 0 },
@@ -121,7 +141,11 @@ const Doctors = () => {
                 ))
               ) : filteredDoctors.length > 0 ? (
                 filteredDoctors.map((doctor) => (
-                  <DoctorCard key={doctor.id} doctor={doctor} />
+                  <DoctorCard 
+                    key={doctor.id} 
+                    doctor={doctor} 
+                    onBookAppointment={handleBookAppointment}
+                  />
                 ))
               ) : (
                 <div className="col-span-full flex items-center justify-center py-10">
@@ -152,7 +176,11 @@ const Doctors = () => {
             >
               {!loading && filteredDoctors.length > 0 ? (
                 filteredDoctors.map((doctor) => (
-                  <DoctorCard key={doctor.id} doctor={doctor} />
+                  <DoctorCard 
+                    key={doctor.id} 
+                    doctor={doctor}
+                    onBookAppointment={handleBookAppointment}
+                  />
                 ))
               ) : (
                 <div className="col-span-full flex items-center justify-center py-10">
@@ -183,7 +211,11 @@ const Doctors = () => {
             >
               {!loading && filteredDoctors.length > 0 ? (
                 filteredDoctors.map((doctor) => (
-                  <DoctorCard key={doctor.id} doctor={doctor} />
+                  <DoctorCard 
+                    key={doctor.id} 
+                    doctor={doctor}
+                    onBookAppointment={handleBookAppointment}
+                  />
                 ))
               ) : (
                 <div className="col-span-full flex items-center justify-center py-10">
@@ -206,6 +238,13 @@ const Doctors = () => {
           </TabsContent>
         </Tabs>
       </motion.div>
+
+      <BookAppointmentDialog
+        doctor={selectedDoctor}
+        isOpen={isBookingOpen}
+        onClose={() => setIsBookingOpen(false)}
+        onBookAppointment={handleBookingSubmit}
+      />
     </div>
   );
 };

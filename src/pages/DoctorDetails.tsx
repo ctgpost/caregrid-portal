@@ -1,13 +1,26 @@
 
 import { useState, useEffect } from "react";
-import { useParams, Link } from "react-router-dom";
+import { useParams, Link, useNavigate } from "react-router-dom";
 import { motion } from "framer-motion";
-import { ArrowLeft, Edit, Calendar, Phone, Mail, MapPin, Briefcase, Award, Clock, Users } from "lucide-react";
+import { ArrowLeft, Edit, Calendar, Phone, Mail, MapPin, Briefcase, Award, Clock, Users, Plus, Trash2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Badge } from "@/components/ui/badge";
 import { Separator } from "@/components/ui/separator";
 import { Progress } from "@/components/ui/progress";
+import { BookAppointmentDialog, AppointmentData } from "@/components/Doctors/BookAppointmentDialog";
+import { useToast } from "@/hooks/use-toast";
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+  AlertDialogTrigger,
+} from "@/components/ui/alert-dialog";
 
 type Doctor = {
   id: string;
@@ -53,10 +66,13 @@ type Review = {
 
 const DoctorDetails = () => {
   const { id } = useParams<{ id: string }>();
+  const navigate = useNavigate();
+  const { toast } = useToast();
   const [loading, setLoading] = useState(true);
   const [doctor, setDoctor] = useState<Doctor | null>(null);
   const [appointments, setAppointments] = useState<Appointment[]>([]);
   const [reviews, setReviews] = useState<Review[]>([]);
+  const [isBookingOpen, setIsBookingOpen] = useState(false);
 
   useEffect(() => {
     // Simulate API calls
@@ -71,6 +87,63 @@ const DoctorDetails = () => {
     }, 800);
     return () => clearTimeout(timer);
   }, [id]);
+
+  const handleBookAppointment = () => {
+    if (doctor && doctor.status === "active") {
+      setIsBookingOpen(true);
+    } else {
+      toast({
+        title: "Cannot Book Appointment",
+        description: "This doctor is currently not available for new appointments.",
+        variant: "destructive"
+      });
+    }
+  };
+
+  const handleBookingSubmit = (appointmentData: AppointmentData) => {
+    // Create a new appointment
+    const newAppointment: Appointment = {
+      id: `${id}-A${Math.floor(1000 + Math.random() * 9000)}`,
+      patientName: appointmentData.patientName,
+      patientId: `P${Math.floor(1000 + Math.random() * 9000)}`,
+      date: appointmentData.date.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' }),
+      time: appointmentData.time,
+      type: appointmentData.appointmentType,
+      status: "scheduled"
+    };
+
+    // Add to appointments list
+    setAppointments(prev => [newAppointment, ...prev]);
+    
+    toast({
+      title: "Appointment Booked",
+      description: `Your appointment with ${doctor?.name} on ${appointmentData.date.toLocaleDateString()} at ${appointmentData.time} has been scheduled.`,
+    });
+  };
+
+  const handleDeleteAppointment = (appointmentId: string) => {
+    setAppointments(prev => prev.filter(app => app.id !== appointmentId));
+    
+    toast({
+      title: "Appointment Deleted",
+      description: "The appointment has been successfully cancelled.",
+    });
+  };
+
+  const handleCancelAppointment = (appointmentId: string) => {
+    setAppointments(prev => 
+      prev.map(app => 
+        app.id === appointmentId 
+          ? { ...app, status: "cancelled" } 
+          : app
+      )
+    );
+    
+    toast({
+      title: "Appointment Cancelled",
+      description: "The appointment has been marked as cancelled.",
+    });
+  };
 
   const renderStars = (rating: number) => {
     return (
@@ -128,10 +201,16 @@ const DoctorDetails = () => {
           </Link>
           <h1 className="text-2xl font-semibold">Doctor Profile</h1>
         </div>
-        <Button className="bg-hospital-blue hover:bg-hospital-blue/90">
-          <Edit className="mr-2 h-4 w-4" />
-          Edit Profile
-        </Button>
+        <div className="flex gap-2">
+          <Button className="bg-hospital-blue hover:bg-hospital-blue/90" onClick={handleBookAppointment}>
+            <Calendar className="mr-2 h-4 w-4" />
+            Book Appointment
+          </Button>
+          <Button variant="outline">
+            <Edit className="mr-2 h-4 w-4" />
+            Edit Profile
+          </Button>
+        </div>
       </motion.div>
 
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
@@ -330,8 +409,11 @@ const DoctorDetails = () => {
 
             <TabsContent value="appointments" className="space-y-4">
               <div className="flex justify-between items-center">
-                <h3 className="text-lg font-medium">Upcoming Appointments ({appointments.filter(a => a.status === 'scheduled').length})</h3>
-                <Button>Add Appointment</Button>
+                <h3 className="text-lg font-medium">Appointments ({appointments.length})</h3>
+                <Button onClick={handleBookAppointment}>
+                  <Plus className="h-4 w-4 mr-2" />
+                  Add Appointment
+                </Button>
               </div>
               
               {appointments.length > 0 ? (
@@ -352,17 +434,54 @@ const DoctorDetails = () => {
                           <Badge variant="outline" className="mt-2 text-xs">{appointment.type}</Badge>
                         </div>
                       </div>
-                      <Badge 
-                        className={
-                          appointment.status === 'completed' 
-                            ? 'bg-hospital-green/10 text-hospital-green hover:bg-hospital-green/20' 
-                            : appointment.status === 'scheduled'
-                              ? 'bg-hospital-blue/10 text-hospital-blue hover:bg-hospital-blue/20'
-                              : 'bg-hospital-red/10 text-hospital-red hover:bg-hospital-red/20'
-                        }
-                      >
-                        {appointment.status.charAt(0).toUpperCase() + appointment.status.slice(1)}
-                      </Badge>
+                      <div className="flex items-center gap-2">
+                        <Badge 
+                          className={
+                            appointment.status === 'completed' 
+                              ? 'bg-hospital-green/10 text-hospital-green hover:bg-hospital-green/20' 
+                              : appointment.status === 'scheduled'
+                                ? 'bg-hospital-blue/10 text-hospital-blue hover:bg-hospital-blue/20'
+                                : 'bg-hospital-red/10 text-hospital-red hover:bg-hospital-red/20'
+                          }
+                        >
+                          {appointment.status.charAt(0).toUpperCase() + appointment.status.slice(1)}
+                        </Badge>
+                        
+                        {appointment.status === 'scheduled' && (
+                          <Button 
+                            variant="outline" 
+                            size="sm"
+                            onClick={() => handleCancelAppointment(appointment.id)}
+                          >
+                            Cancel
+                          </Button>
+                        )}
+                        
+                        <AlertDialog>
+                          <AlertDialogTrigger asChild>
+                            <Button variant="ghost" size="icon" className="h-8 w-8 text-hospital-red">
+                              <Trash2 className="h-4 w-4" />
+                            </Button>
+                          </AlertDialogTrigger>
+                          <AlertDialogContent>
+                            <AlertDialogHeader>
+                              <AlertDialogTitle>Delete Appointment</AlertDialogTitle>
+                              <AlertDialogDescription>
+                                Are you sure you want to delete this appointment? This action cannot be undone.
+                              </AlertDialogDescription>
+                            </AlertDialogHeader>
+                            <AlertDialogFooter>
+                              <AlertDialogCancel>Cancel</AlertDialogCancel>
+                              <AlertDialogAction
+                                onClick={() => handleDeleteAppointment(appointment.id)}
+                                className="bg-hospital-red hover:bg-hospital-red/90"
+                              >
+                                Delete
+                              </AlertDialogAction>
+                            </AlertDialogFooter>
+                          </AlertDialogContent>
+                        </AlertDialog>
+                      </div>
                     </div>
                   ))}
                 </div>
@@ -370,6 +489,9 @@ const DoctorDetails = () => {
                 <div className="text-center py-8">
                   <Calendar className="h-12 w-12 text-gray-300 mx-auto mb-3" />
                   <p className="text-gray-500">No appointments found</p>
+                  <Button variant="outline" className="mt-4" onClick={handleBookAppointment}>
+                    Schedule an Appointment
+                  </Button>
                 </div>
               )}
             </TabsContent>
@@ -427,6 +549,13 @@ const DoctorDetails = () => {
           </Tabs>
         </motion.div>
       </div>
+
+      <BookAppointmentDialog
+        doctor={doctor}
+        isOpen={isBookingOpen}
+        onClose={() => setIsBookingOpen(false)}
+        onBookAppointment={handleBookingSubmit}
+      />
     </div>
   );
 };

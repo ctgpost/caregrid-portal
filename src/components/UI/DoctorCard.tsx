@@ -3,6 +3,7 @@ import { motion } from "framer-motion";
 import { MapPin, Star, Users } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
+import { useNavigate } from "react-router-dom";
 
 export type Doctor = {
   id: string;
@@ -20,14 +21,28 @@ export type Doctor = {
 interface DoctorCardProps {
   doctor: Doctor;
   onClick?: () => void;
+  onBookAppointment?: (doctor: Doctor) => void;
   className?: string;
 }
 
-export function DoctorCard({ doctor, onClick, className }: DoctorCardProps) {
+export function DoctorCard({ doctor, onClick, onBookAppointment, className }: DoctorCardProps) {
+  const navigate = useNavigate();
+  
   const availabilityStyles = {
     available: "bg-hospital-green/10 text-hospital-green",
     unavailable: "bg-hospital-red/10 text-hospital-red",
     "on-leave": "bg-hospital-orange/10 text-hospital-orange",
+  };
+
+  const handleViewProfile = () => {
+    navigate(`/doctors/${doctor.id}`);
+  };
+
+  const handleBookAppointment = (e: React.MouseEvent) => {
+    e.stopPropagation(); // Prevent card click event
+    if (onBookAppointment) {
+      onBookAppointment(doctor);
+    }
   };
 
   return (
@@ -37,7 +52,7 @@ export function DoctorCard({ doctor, onClick, className }: DoctorCardProps) {
       whileHover={{ y: -5 }}
       transition={{ duration: 0.3 }}
       className={cn("glass-card p-5 cursor-pointer", className)}
-      onClick={onClick}
+      onClick={onClick || handleViewProfile}
     >
       <div className="flex items-center gap-4">
         <div className="h-14 w-14 rounded-full bg-gray-100 overflow-hidden flex items-center justify-center border">
@@ -96,8 +111,15 @@ export function DoctorCard({ doctor, onClick, className }: DoctorCardProps) {
       </div>
       
       <div className="grid grid-cols-2 gap-3 mt-4">
-        <Button size="sm" variant="outline">View Profile</Button>
-        <Button size="sm" variant="default">Book Appointment</Button>
+        <Button size="sm" variant="outline" onClick={handleViewProfile}>View Profile</Button>
+        <Button 
+          size="sm" 
+          variant="default" 
+          onClick={handleBookAppointment}
+          disabled={doctor.availability !== "available"}
+        >
+          Book Appointment
+        </Button>
       </div>
     </motion.div>
   );
