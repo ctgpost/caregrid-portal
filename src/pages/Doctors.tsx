@@ -1,4 +1,3 @@
-
 import { useState } from "react";
 import { motion } from "framer-motion";
 import { Button } from "@/components/ui/button";
@@ -10,7 +9,7 @@ import {
 } from "@/components/ui/tabs";
 import { Doctor } from "@/components/UI/DoctorCard";
 import { BookAppointmentDialog, AppointmentData } from "@/components/Doctors/BookAppointmentDialog";
-import { ManageDoctorDialog } from "@/components/Doctors/ManageDoctorDialog";
+import { ManageDoctorDialog } from "@/components/Doctors/ManageDoctor";
 import { DoctorsHeader } from "@/components/Doctors/DoctorsHeader";
 import { SearchAndFilter } from "@/components/Doctors/SearchAndFilter";
 import { DoctorList } from "@/components/Doctors/DoctorList";
