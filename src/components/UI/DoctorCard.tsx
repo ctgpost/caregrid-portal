@@ -16,16 +16,6 @@ export type Doctor = {
   location: string;
   availability: "available" | "unavailable" | "on-leave";
   image?: string;
-  // Add missing properties
-  email: string;
-  phone: string;
-  languages: string[];
-  education: string[];
-  gender: "male" | "female" | "other";
-  address: string;
-  bio: string;
-  status: string;
-  reviews: number;
 };
 
 interface DoctorCardProps {
