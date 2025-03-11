@@ -1,4 +1,3 @@
-
 import { useEffect, useState } from "react";
 import { motion } from "framer-motion";
 import { Calendar as CalendarIcon, Clock, MapPin, Plus, User, Users } from "lucide-react";
@@ -276,6 +275,130 @@ const Appointments = () => {
   );
 };
 
+// Update mockDoctors data with all required fields
+const mockDoctors: Doctor[] = [
+  {
+    id: "1",
+    name: "Dr. Robert Chen",
+    specialty: "Cardiologist",
+    department: "Cardiology",
+    experience: 15,
+    rating: 4.8,
+    patients: 1250,
+    location: "Main Building, Floor 3",
+    availability: "available",
+    email: "robert.chen@hospital.com",
+    phone: "(123) 456-7890",
+    languages: ["English", "Mandarin"],
+    education: ["MD - Stanford University", "Cardiology Fellowship - Mayo Clinic"],
+    gender: "male",
+    address: "123 Medical Center Dr, Floor 3",
+    bio: "Dr. Chen specializes in interventional cardiology with over 15 years of experience in treating complex cardiac conditions.",
+    status: "active",
+    reviews: 450
+  },
+  {
+    id: "2",
+    name: "Dr. Sarah Williams",
+    specialty: "Neurologist",
+    department: "Neurology",
+    experience: 12,
+    rating: 4.9,
+    patients: 980,
+    location: "North Wing, Floor 2",
+    availability: "unavailable",
+    email: "sarah.williams@hospital.com",
+    phone: "(234) 567-8901",
+    languages: ["English", "Spanish"],
+    education: ["MD - Harvard Medical School", "Neurology Residency - Johns Hopkins"],
+    gender: "female",
+    address: "123 Medical Center Dr, Floor 2",
+    bio: "Dr. Williams is a board-certified neurologist specializing in neurodegenerative disorders and stroke treatment.",
+    status: "active",
+    reviews: 320
+  },
+  {
+    id: "3",
+    name: "Dr. James Thompson",
+    specialty: "Orthopedic Surgeon",
+    department: "Orthopedics",
+    experience: 18,
+    rating: 4.7,
+    patients: 1560,
+    location: "South Wing, Floor 1",
+    availability: "available",
+    email: "james.thompson@hospital.com",
+    phone: "(345) 678-9012",
+    languages: ["English"],
+    education: ["MD - Yale School of Medicine", "Orthopedic Surgery Residency - UCLA"],
+    gender: "male",
+    address: "123 Medical Center Dr, Floor 1",
+    bio: "Dr. Thompson specializes in sports medicine and joint replacement surgery with extensive experience in minimally invasive procedures.",
+    status: "active",
+    reviews: 580
+  },
+  {
+    id: "4",
+    name: "Dr. Lisa Martinez",
+    specialty: "Pediatrician",
+    department: "Pediatrics",
+    experience: 10,
+    rating: 4.9,
+    patients: 1120,
+    location: "Children's Wing, Floor 2",
+    availability: "available",
+    email: "lisa.martinez@hospital.com",
+    phone: "(456) 789-0123",
+    languages: ["English", "Spanish"],
+    education: ["MD - University of California", "Pediatrics Residency - Boston Children's Hospital"],
+    gender: "female",
+    address: "123 Medical Center Dr, Children's Wing",
+    bio: "Dr. Martinez is dedicated to providing comprehensive pediatric care with a focus on developmental pediatrics.",
+    status: "active",
+    reviews: 410
+  },
+  {
+    id: "5",
+    name: "Dr. Michael Johnson",
+    specialty: "Dermatologist",
+    department: "Dermatology",
+    experience: 14,
+    rating: 4.6,
+    patients: 890,
+    location: "Main Building, Floor 1",
+    availability: "on-leave",
+    email: "michael.johnson@hospital.com",
+    phone: "(567) 890-1234",
+    languages: ["English", "French"],
+    education: ["MD - Columbia University", "Dermatology Residency - NYU"],
+    gender: "male",
+    address: "123 Medical Center Dr, Floor 1",
+    bio: "Dr. Johnson specializes in medical and cosmetic dermatology with expertise in skin cancer treatment.",
+    status: "on-leave",
+    reviews: 290
+  },
+  {
+    id: "6",
+    name: "Dr. Jessica Kim",
+    specialty: "Psychiatrist",
+    department: "Psychiatry",
+    experience: 8,
+    rating: 4.8,
+    patients: 650,
+    location: "East Wing, Floor 4",
+    availability: "unavailable",
+    email: "jessica.kim@hospital.com",
+    phone: "(678) 901-2345",
+    languages: ["English", "Korean"],
+    education: ["MD - University of Pennsylvania", "Psychiatry Residency - Mass General"],
+    gender: "female",
+    address: "123 Medical Center Dr, Floor 4",
+    bio: "Dr. Kim specializes in mood disorders and anxiety with a holistic approach to mental health treatment.",
+    status: "active",
+    reviews: 180
+  }
+];
+
 // Mock data
 const mockAppointments: Appointment[] = [
   {
@@ -349,75 +472,6 @@ const mockAppointments: Appointment[] = [
     time: "11:00 AM",
     type: "Follow-up",
     status: "scheduled"
-  }
-];
-
-const mockDoctors: Doctor[] = [
-  {
-    id: "1",
-    name: "Dr. Robert Chen",
-    specialty: "Cardiologist",
-    department: "Cardiology",
-    experience: 15,
-    rating: 4.8,
-    patients: 1250,
-    location: "Main Building, Floor 3",
-    availability: "available"
-  },
-  {
-    id: "2",
-    name: "Dr. Sarah Williams",
-    specialty: "Neurologist",
-    department: "Neurology",
-    experience: 12,
-    rating: 4.9,
-    patients: 980,
-    location: "North Wing, Floor 2",
-    availability: "unavailable"
-  },
-  {
-    id: "3",
-    name: "Dr. James Thompson",
-    specialty: "Orthopedic Surgeon",
-    department: "Orthopedics",
-    experience: 18,
-    rating: 4.7,
-    patients: 1560,
-    location: "South Wing, Floor 1",
-    availability: "available"
-  },
-  {
-    id: "4",
-    name: "Dr. Lisa Martinez",
-    specialty: "Pediatrician",
-    department: "Pediatrics",
-    experience: 10,
-    rating: 4.9,
-    patients: 1120,
-    location: "Children's Wing, Floor 2",
-    availability: "available"
-  },
-  {
-    id: "5",
-    name: "Dr. Michael Johnson",
-    specialty: "Dermatologist",
-    department: "Dermatology",
-    experience: 14,
-    rating: 4.6,
-    patients: 890,
-    location: "Main Building, Floor 1",
-    availability: "on-leave"
-  },
-  {
-    id: "6",
-    name: "Dr. Jessica Kim",
-    specialty: "Psychiatrist",
-    department: "Psychiatry",
-    experience: 8,
-    rating: 4.8,
-    patients: 650,
-    location: "East Wing, Floor 4",
-    availability: "unavailable"
   }
 ];
 
