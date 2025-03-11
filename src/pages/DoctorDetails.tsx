@@ -1,4 +1,3 @@
-
 import { useState, useEffect } from "react";
 import { useParams, Link, useNavigate } from "react-router-dom";
 import { motion } from "framer-motion";
@@ -44,6 +43,8 @@ type Doctor = {
   rating: number;
   reviews: number;
   status: "active" | "on leave" | "not available";
+  location: string;
+  availability: "available" | "unavailable" | "on-leave";
 };
 
 type Appointment = {
@@ -592,7 +593,9 @@ const mockDoctors: Doctor[] = [
     patients: 1500,
     rating: 4.8,
     reviews: 126,
-    status: "active"
+    status: "active",
+    location: "New York City",
+    availability: "available"
   },
   {
     id: "D1002",
@@ -624,7 +627,9 @@ const mockDoctors: Doctor[] = [
     patients: 1200,
     rating: 4.9,
     reviews: 98,
-    status: "active"
+    status: "active",
+    location: "Los Angeles",
+    availability: "available"
   }
 ];
 
