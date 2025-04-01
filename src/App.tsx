@@ -14,6 +14,7 @@ import NotFound from "./pages/NotFound";
 import PatientDetails from "./pages/PatientDetails";
 import DoctorDetails from "./pages/DoctorDetails";
 import Settings from "./pages/Settings";
+import Profile from "./pages/Profile";
 
 const queryClient = new QueryClient();
 
@@ -33,6 +34,7 @@ const App = () => (
             <Route path="appointments" element={<Appointments />} />
             <Route path="departments" element={<Departments />} />
             <Route path="settings" element={<Settings />} />
+            <Route path="profile" element={<Profile />} />
             <Route path="*" element={<NotFound />} />
           </Route>
         </Routes>

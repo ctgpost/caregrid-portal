@@ -1,6 +1,6 @@
 
 import { useState } from "react";
-import { Bell, Search, User } from "lucide-react";
+import { Bell, Search, User, Settings, LogOut } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import {
   DropdownMenu,
@@ -10,9 +10,61 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
+import { Link, useNavigate } from "react-router-dom";
+import {
+  Sheet,
+  SheetContent,
+  SheetHeader,
+  SheetTitle,
+  SheetTrigger,
+} from "@/components/ui/sheet";
+import { NotificationsList } from "./NotificationsList";
+import { toast } from "sonner";
 
 export function Navbar() {
-  const [notifications] = useState(3);
+  const [notifications, setNotifications] = useState([
+    {
+      id: "1",
+      title: "New appointment",
+      message: "Dr. Sarah Wilson has confirmed your appointment",
+      time: "5 minutes ago",
+      read: false,
+    },
+    {
+      id: "2",
+      title: "Patient admission",
+      message: "Patient John Doe has been admitted to ward 3",
+      time: "20 minutes ago",
+      read: false,
+    },
+    {
+      id: "3",
+      title: "System update",
+      message: "System maintenance scheduled for tonight at 2 AM",
+      time: "1 hour ago",
+      read: true,
+    },
+  ]);
+  
+  const unreadCount = notifications.filter(n => !n.read).length;
+  const navigate = useNavigate();
+
+  const markAllAsRead = () => {
+    setNotifications(prev => prev.map(n => ({ ...n, read: true })));
+    toast.success("All notifications marked as read");
+  };
+
+  const markAsRead = (id: string) => {
+    setNotifications(prev => 
+      prev.map(n => n.id === id ? { ...n, read: true } : n)
+    );
+  };
+
+  const handleLogout = () => {
+    // Here you would implement actual logout logic
+    toast.success("Successfully logged out");
+    navigate("/");
+  };
 
   return (
     <div className="flex h-16 items-center justify-between border-b bg-white px-6">
@@ -27,19 +79,37 @@ export function Navbar() {
       </div>
 
       <div className="flex items-center gap-4">
-        <Button
-          variant="ghost"
-          size="icon"
-          className="relative"
-          aria-label="Notifications"
-        >
-          <Bell className="h-5 w-5" />
-          {notifications > 0 && (
-            <span className="absolute -top-1 -right-1 flex h-5 w-5 items-center justify-center rounded-full bg-hospital-red text-[10px] font-medium text-white">
-              {notifications}
-            </span>
-          )}
-        </Button>
+        <Sheet>
+          <SheetTrigger asChild>
+            <Button
+              variant="ghost"
+              size="icon"
+              className="relative"
+              aria-label="Notifications"
+            >
+              <Bell className="h-5 w-5" />
+              {unreadCount > 0 && (
+                <span className="absolute -top-1 -right-1 flex h-5 w-5 items-center justify-center rounded-full bg-hospital-red text-[10px] font-medium text-white">
+                  {unreadCount}
+                </span>
+              )}
+            </Button>
+          </SheetTrigger>
+          <SheetContent className="w-[420px] sm:w-[480px]">
+            <SheetHeader>
+              <div className="flex items-center justify-between">
+                <SheetTitle>Notifications</SheetTitle>
+                <Button variant="ghost" size="sm" onClick={markAllAsRead}>
+                  Mark all as read
+                </Button>
+              </div>
+            </SheetHeader>
+            <NotificationsList 
+              notifications={notifications} 
+              onMarkAsRead={markAsRead} 
+            />
+          </SheetContent>
+        </Sheet>
 
         <DropdownMenu>
           <DropdownMenuTrigger asChild>
@@ -57,10 +127,23 @@ export function Navbar() {
           <DropdownMenuContent className="w-56" align="end">
             <DropdownMenuLabel>My Account</DropdownMenuLabel>
             <DropdownMenuSeparator />
-            <DropdownMenuItem>Profile</DropdownMenuItem>
-            <DropdownMenuItem>Settings</DropdownMenuItem>
+            <DropdownMenuItem asChild>
+              <Link to="/profile" className="flex items-center cursor-pointer">
+                <User className="mr-2 h-4 w-4" />
+                Profile
+              </Link>
+            </DropdownMenuItem>
+            <DropdownMenuItem asChild>
+              <Link to="/settings" className="flex items-center cursor-pointer">
+                <Settings className="mr-2 h-4 w-4" />
+                Settings
+              </Link>
+            </DropdownMenuItem>
             <DropdownMenuSeparator />
-            <DropdownMenuItem>Log out</DropdownMenuItem>
+            <DropdownMenuItem onClick={handleLogout} className="cursor-pointer">
+              <LogOut className="mr-2 h-4 w-4" />
+              Log out
+            </DropdownMenuItem>
           </DropdownMenuContent>
         </DropdownMenu>
       </div>
